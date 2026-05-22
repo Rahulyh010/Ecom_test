@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  User
+  Admin
+  Super_Admin
+  Seller
+}
+
+model User {
+  id        String  @id @default(uuid())
+  firstName String
+  lastName  String?
+  phoneNo   String  @unique
+  // email     String  @unique
+  password  String
+
+  purchases Purchase[]
+  Products  Product[]
+
+  role Role @default(User)
+  // @@index([])
+
+  @@index([firstName])
+}
+
+model Product {
+  id String @id @default(uuid())
+
+  title       String
+  description String
+
+  price Int @default(1)
+
+  slug String
+  
+
+
+
+  purchases Purchase[]
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  // createdAt  DateTime @default(Date.now())
+
+  @@index([title])
+  @@index([description])
+}
+
+// model OrderItems{
+//   id String  @id @default(uuid())
+//   price Int   @default(0)
+
+//   // purchaseId  
+
+// }
+
+model Purchase {
+  id String @id @default(uuid())
+
+  totalPrice Int
+
+  paid Boolean  @default(false)
+
+  
+
+  paidAt DateTime
+
+  productId String
+  Product   Product @relation(fields: [productId], references: [id])
+
+  purchasedById String
+  purchasedBy   User   @relation(fields: [purchasedById], references: [id])
+}
